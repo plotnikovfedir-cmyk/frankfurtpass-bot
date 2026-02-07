@@ -2,6 +2,7 @@ import asyncio
 import logging
 import os
 from datetime import datetime
+from urllib.parse import quote
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.filters import Command, CommandStart
 from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton, InputMediaPhoto, FSInputFile
@@ -1116,6 +1117,24 @@ async def show_partner_card(callback: CallbackQuery):
 
     buttons.append([InlineKeyboardButton(text="🌐 Открыть сайт", url=f"https://{partner['website']}")])
     buttons.append([InlineKeyboardButton(text="📸 Instagram", url=f"https://instagram.com/{partner['instagram']}")])
+
+    # Кнопка "Поделиться" для партнёра
+    share_text = (
+        f"{partner['emoji']} {partner['name']}\n"
+        f"⭐ {partner['rating']} · {partner['category']}\n\n"
+        f"💡 {partner['description']}\n\n"
+        f"🎨 Команда: {partner['team']}\n\n"
+        f"📍 {partner['address']}\n"
+        f"📞 {partner['phone']}\n"
+        f"🕒 {partner.get('working_hours', 'Уточняйте')}\n\n"
+        f"🌐 {partner['website']}\n"
+        f"📸 @{partner['instagram']}\n\n"
+        f"🎁 {len(partner['offers'])} эксклюзивных скидок!\n\n"
+        f"👉 @FrankfurtPassBot"
+    )
+    share_url = f"https://t.me/share/url?text={quote(share_text)}"
+    buttons.append([InlineKeyboardButton(text="📤 Поделиться", url=share_url)])
+
     buttons.append([InlineKeyboardButton(text="« Назад »", callback_data="partners_list")])
 
     user_id = callback.from_user.id
@@ -1219,9 +1238,24 @@ async def show_offer_details(callback: CallbackQuery):
         f"🕒 *Часы работы:* {partner.get('working_hours', 'Уточняйте')}"
     )
 
+    # Кнопка "Поделиться" для скидки
+    share_text = (
+        f"{offer.get('emoji', '🎁')} {offer['title']}\n\n"
+        f"🏪 {partner.get('short_name', partner['name'])}\n"
+        f"📍 {partner['address']}\n\n"
+        f"📌 {offer['description']}\n"
+        f"👤 Для кого: {offer['for_who']}\n"
+        f"👉 Как получить: {how_to}\n\n"
+        f"📞 {partner['phone']}\n"
+        f"🕒 {partner.get('working_hours', 'Уточняйте')}\n\n"
+        f"👉 @FrankfurtPassBot"
+    )
+    share_url = f"https://t.me/share/url?text={quote(share_text)}"
+
     buttons = [
         [InlineKeyboardButton(text="🌐 Открыть сайт", url=f"https://{partner['website']}")],
         [InlineKeyboardButton(text="📸 Instagram", url=f"https://instagram.com/{partner['instagram']}")],
+        [InlineKeyboardButton(text="📤 Поделиться", url=share_url)],
         [InlineKeyboardButton(text=f"« К {partner.get('short_name', 'партнёру')}", callback_data=f"partner_{partner_id}")],
         [InlineKeyboardButton(text="« В меню »", callback_data="partners")]
     ]
