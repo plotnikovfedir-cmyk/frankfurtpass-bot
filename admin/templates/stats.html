@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Статистика - FrankfurtPass Bot Admin{% endblock %}
+
+{% block content %}
+<h2>📈 Статистика использования</h2>
+
+<h3 style="margin-top: 30px;">📊 Активность по дням (последние 30 дней)</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Дата</th>
+            <th>Взаимодействий</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for stat in daily_stats %}
+        <tr>
+            <td>{{ stat.date.strftime('%d.%m.%Y') }}</td>
+            <td>{{ stat.count }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3 style="margin-top: 40px;">🏆 Топ-20 самых популярных мест</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Место</th>
+            <th>Просмотров</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for place in top_places %}
+        <tr>
+            <td>{{ place.emoji }} {{ place.name }}</td>
+            <td><strong>{{ place.views }}</strong></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

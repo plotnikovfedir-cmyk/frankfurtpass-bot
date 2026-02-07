@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}{{ setting.description or setting.key }} - FrankfurtPass Bot Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #333;
+    }
+    .form-group input, .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 16px;
+        font-family: inherit;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+        border-color: #667eea;
+        outline: none;
+    }
+    .form-group small {
+        display: block;
+        margin-top: 5px;
+        color: #888;
+    }
+    .preview-box {
+        margin-top: 20px;
+        padding: 20px;
+        background: #1a1a2e;
+        border-radius: 10px;
+        color: white;
+    }
+    .preview-box img {
+        max-width: 100%;
+        border-radius: 10px;
+        margin-bottom: 15px;
+    }
+    .preview-box .text {
+        white-space: pre-wrap;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>⚙️ Редактирование настройки</h2>
+<p style="color: #666; margin-bottom: 20px;">{{ setting.description or setting.key }}</p>
+
+<form action="/settings/{{ setting.key }}/update" method="POST" style="max-width: 800px;">
+    <div class="form-group">
+        <label>Ключ (только для чтения):</label>
+        <input type="text" value="{{ setting.key }}" disabled style="background: #f5f5f5;">
+    </div>
+
+    {% if 'photo' in setting.key or 'image' in setting.key %}
+    <div class="form-group">
+        <label>URL изображения:</label>
+        <input type="url" name="value" value="{{ setting.value or '' }}" placeholder="https://example.com/image.jpg" required>
+        <small>Введите прямую ссылку на изображение (jpg, png, webp)</small>
+    </div>
+
+    {% if setting.value %}
+    <div class="form-group">
+        <label>Текущее изображение:</label>
+        <div style="max-width: 400px;">
+            <img src="{{ setting.value }}" style="width: 100%; border-radius: 10px; border: 1px solid #ddd;">
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="form-group">
+        <label>Значение:</label>
+        <textarea name="value" rows="10" placeholder="Введите текст...">{{ setting.value or '' }}</textarea>
+        <small>Поддерживается Markdown: <code>*жирный*</code>, <code>_курсив_</code></small>
+    </div>
+
+    {% if setting.value %}
+    <div class="form-group">
+        <label>Предпросмотр (как будет выглядеть в боте):</label>
+        <div class="preview-box">
+            <div class="text">{{ setting.value }}</div>
+        </div>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    <div style="display: flex; gap: 15px; margin-top: 30px;">
+        <button type="submit" class="btn">💾 Сохранить</button>
+        <a href="/settings" class="btn" style="background: #6c757d;">Назад к списку</a>
+    </div>
+</form>
+
+{% if setting.updated_at %}
+<div style="margin-top: 30px; padding: 15px; background: #f9f9f9; border-radius: 8px;">
+    <p style="margin: 0; color: #666;">
+        <strong>Последнее обновление:</strong> {{ setting.updated_at.strftime('%d.%m.%Y %H:%M') }}
+    </p>
+</div>
+{% endif %}
+{% endblock %}

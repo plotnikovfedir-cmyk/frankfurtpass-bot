@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.display_name }} - FrankfurtPass Bot Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #333;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 16px;
+    }
+    .form-group input:focus, .form-group select:focus {
+        border-color: #667eea;
+        outline: none;
+    }
+    .form-group input[type="checkbox"] {
+        width: auto;
+    }
+    .form-group input[type="number"] {
+        width: 100px;
+    }
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>📋 Редактирование пункта меню</h2>
+<p style="margin-bottom: 20px;">ID: <code>{{ item.id }}</code></p>
+
+<form action="/menu/{{ item.id }}/update" method="POST">
+    <div class="form-group">
+        <label>Название (для базы):</label>
+        <input type="text" name="name" value="{{ item.name }}" required>
+    </div>
+
+    <div class="form-group">
+        <label>Отображаемое имя (в боте):</label>
+        <input type="text" name="display_name" value="{{ item.display_name or '' }}" required>
+    </div>
+
+    <div class="form-group">
+        <label>Callback Data (только для чтения):</label>
+        <input type="text" value="{{ item.callback_data }}" disabled>
+    </div>
+
+    <div class="form-group">
+        <label>Родительская категория:</label>
+        <select name="category">
+            {% for cat in categories_list %}
+            <option value="{{ cat }}" {% if item.category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Порядок сортировки:</label>
+        <input type="number" name="order" value="{{ item.order or 0 }}">
+    </div>
+
+    <div class="form-group">
+        <label class="checkbox-label">
+            <input type="checkbox" name="active" {% if item.active %}checked{% endif %}>
+            Активен (отображается в боте)
+        </label>
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+        <button type="submit" class="btn">Сохранить</button>
+        <a href="/menu" class="btn" style="background: #6c757d;">Назад к списку</a>
+    </div>
+</form>
+{% endblock %}

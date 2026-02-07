@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Дашборд - FrankfurtPass Bot Admin{% endblock %}
+
+{% block content %}
+<h2>📊 Общая статистика</h2>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>{{ total_users }}</h3>
+        <p>Пользователей</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ total_places }}</h3>
+        <p>Активных мест</p>
+    </div>
+    <div class="stat-card">
+        <h3>{{ total_interactions }}</h3>
+        <p>Взаимодействий</p>
+    </div>
+</div>
+
+<h3>👥 Последние пользователи</h3>
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Имя</th>
+            <th>Username</th>
+            <th>Регистрация</th>
+            <th>Последняя активность</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in recent_users %}
+        <tr>
+            <td>{{ user.user_id }}</td>
+            <td>{{ user.first_name }} {{ user.last_name or '' }}</td>
+            <td>@{{ user.username or '-' }}</td>
+            <td>{{ user.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+            <td>{{ user.last_active.strftime('%d.%m.%Y %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3 style="margin-top: 30px;">🔥 Популярные места</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th>Просмотров</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for place in popular_places %}
+        <tr>
+            <td>{{ place.name }}</td>
+            <td>{{ place.views }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

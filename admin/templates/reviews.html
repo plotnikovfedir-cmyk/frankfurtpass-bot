@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Отзывы - FrankfurtPass Bot Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    .tab {
+        padding: 10px 20px;
+        background: #e0e0e0;
+        border-radius: 5px;
+        text-decoration: none;
+        color: #333;
+    }
+    .tab.active {
+        background: #667eea;
+        color: white;
+    }
+    .tab .badge {
+        background: #ff6b6b;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 12px;
+        margin-left: 5px;
+    }
+    .review-card {
+        background: #f9f9f9;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-left: 4px solid #667eea;
+    }
+    .review-card.approved {
+        border-left-color: #28a745;
+    }
+    .review-card.rejected {
+        border-left-color: #dc3545;
+    }
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 10px;
+    }
+    .review-meta {
+        color: #666;
+        font-size: 14px;
+    }
+    .review-text {
+        background: white;
+        padding: 15px;
+        border-radius: 5px;
+        margin: 10px 0;
+        font-style: italic;
+    }
+    .review-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+    .btn-approve {
+        background: #28a745;
+    }
+    .btn-reject {
+        background: #dc3545;
+    }
+    .stars {
+        color: #ffc107;
+    }
+    .place-link {
+        color: #667eea;
+        text-decoration: none;
+    }
+    .place-link:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>💬 Модерация отзывов</h2>
+
+<div class="tabs">
+    <a href="/reviews?status=pending" class="tab {% if current_status == 'pending' %}active{% endif %}">
+        Ожидают
+        {% if stats.pending > 0 %}<span class="badge">{{ stats.pending }}</span>{% endif %}
+    </a>
+    <a href="/reviews?status=approved" class="tab {% if current_status == 'approved' %}active{% endif %}">
+        Одобренные ({{ stats.approved }})
+    </a>
+    <a href="/reviews?status=rejected" class="tab {% if current_status == 'rejected' %}active{% endif %}">
+        Отклонённые ({{ stats.rejected }})
+    </a>
+</div>
+
+{% if reviews %}
+    {% for review in reviews %}
+    <div class="review-card {{ review.status }}">
+        <div class="review-header">
+            <div>
+                <strong>{{ review.first_name or review.username or 'User #' ~ review.user_id }}</strong>
+                <span class="stars">{% for i in range(review.rating) %}⭐{% endfor %}</span>
+            </div>
+            <div class="review-meta">
+                {{ review.created_at.strftime('%d.%m.%Y %H:%M') }}
+            </div>
+        </div>
+
+        <div class="review-meta">
+            Место: <a href="/places/{{ review.place_id }}" class="place-link">{{ review.place_name }}</a>
+        </div>
+
+        <div class="review-text">
+            "{{ review.text }}"
+        </div>
+
+        {% if current_status == 'pending' %}
+        <div class="review-actions">
+            <form action="/reviews/{{ review.id }}/approve" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn-approve">✓ Одобрить</button>
+            </form>
+            <form action="/reviews/{{ review.id }}/reject" method="POST" style="display: inline;">
+                <input type="hidden" name="admin_comment" value="">
+                <button type="submit" class="btn btn-reject">✗ Отклонить</button>
+            </form>
+        </div>
+        {% endif %}
+
+        {% if review.status == 'rejected' and review.admin_comment %}
+        <div class="review-meta" style="margin-top: 10px;">
+            <strong>Причина отклонения:</strong> {{ review.admin_comment }}
+        </div>
+        {% endif %}
+
+        {% if review.moderated_at %}
+        <div class="review-meta" style="margin-top: 10px;">
+            Модерация: {{ review.moderated_at.strftime('%d.%m.%Y %H:%M') }}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+    <p style="color: #666;">Нет отзывов для отображения</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Новое предложение - FrankfurtPass Bot Admin{% endblock %}
+
+{% block content %}
+<h2>🎁 Добавить предложение для {{ partner.name }}</h2>
+
+<form method="POST" action="/partners/{{ partner.id }}/offers/create" style="max-width: 800px; margin-top: 30px;">
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px; margin-bottom: 20px;">
+        <div>
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">ID (латиницей) *</label>
+            <input type="text" name="id" required placeholder="woof_first_tattoo"
+                   pattern="[a-z0-9_]+"
+                   style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 5px;">
+            <small style="color: #666;">Только a-z, 0-9 и _</small>
+        </div>
+        <div>
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Заголовок *</label>
+            <input type="text" name="title" required placeholder="-20% на первое тату"
+                   style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 5px;">
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+        <div>
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Эмодзи</label>
+            <input type="text" name="emoji" value="🎁"
+                   style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 5px;">
+        </div>
+        <div>
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Промокод</label>
+            <input type="text" name="promo_code" placeholder="WOOF20FIRST"
+                   style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 5px;">
+        </div>
+        <div>
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Скидка %</label>
+            <input type="number" name="discount_percent" placeholder="20" min="0" max="100"
+                   style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 5px;">
+        </div>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Описание</label>
+        <textarea name="description" rows="2" placeholder="Скидка 20% на первую татуировку"
+                  style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 5px;"></textarea>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+        <div>
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Для кого</label>
+            <input type="text" name="for_who" placeholder="Новым клиентам"
+                   style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 5px;">
+        </div>
+        <div>
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Бейдж</label>
+            <input type="text" name="badge" placeholder="🔥 Хит"
+                   style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 5px;">
+        </div>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Как получить</label>
+        <textarea name="how_to" rows="2" placeholder="Нажми «Получить код» и покажи при записи"
+                  style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 5px;"></textarea>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Порядок сортировки</label>
+        <input type="number" name="sort_order" value="0" min="0"
+               style="width: 200px; padding: 10px; border: 2px solid #e0e0e0; border-radius: 5px;">
+    </div>
+
+    <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+        <label style="display: inline-flex; align-items: center; cursor: pointer;">
+            <input type="checkbox" name="active" value="true" checked
+                   style="margin-right: 8px; width: 20px; height: 20px;">
+            <span style="font-weight: 600;">Активно</span>
+        </label>
+        <label style="display: inline-flex; align-items: center; cursor: pointer;">
+            <input type="checkbox" name="is_new" value="true" checked
+                   style="margin-right: 8px; width: 20px; height: 20px;">
+            <span style="font-weight: 600;">🆕 Новое</span>
+        </label>
+        <label style="display: inline-flex; align-items: center; cursor: pointer;">
+            <input type="checkbox" name="is_top" value="true"
+                   style="margin-right: 8px; width: 20px; height: 20px;">
+            <span style="font-weight: 600;">⭐ Топ недели</span>
+        </label>
+    </div>
+
+    <div style="display: flex; gap: 15px;">
+        <button type="submit" class="btn">Создать предложение</button>
+        <a href="/partners/{{ partner.id }}" class="btn" style="background: #95a5a6;">Отмена</a>
+    </div>
+</form>
+{% endblock %}

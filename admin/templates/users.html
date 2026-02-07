@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Пользователи - FrankfurtPass Bot Admin{% endblock %}
+
+{% block content %}
+<h2>👥 Пользователи бота</h2>
+<p style="margin-bottom: 20px;">Всего пользователей: {{ users|length }}</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>User ID</th>
+            <th>Имя</th>
+            <th>Username</th>
+            <th>Регистрация</th>
+            <th>Последняя активность</th>
+            <th>Статус</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in users %}
+        <tr>
+            <td>{{ user.user_id }}</td>
+            <td>{{ user.first_name }} {{ user.last_name or '' }}</td>
+            <td>@{{ user.username or '-' }}</td>
+            <td>{{ user.created_at.strftime('%d.%m.%Y') }}</td>
+            <td>{{ user.last_active.strftime('%d.%m.%Y %H:%M') }}</td>
+            <td>
+                {% if user.is_blocked %}
+                    <span style="color: red;">Заблокирован</span>
+                {% else %}
+                    <span style="color: green;">Активен</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

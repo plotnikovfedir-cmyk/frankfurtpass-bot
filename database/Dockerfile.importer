@@ -1,0 +1,9 @@
+FROM python:3.11-slim
+
+WORKDIR /data
+
+RUN pip install --no-cache-dir pandas openpyxl psycopg2-binary
+
+COPY import_data.py /data/
+
+CMD ["python", "import_data.py"]

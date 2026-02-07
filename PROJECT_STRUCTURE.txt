@@ -1,0 +1,85 @@
+📁 FrankfurtPass Bot - Структура проекта
+==========================================
+
+frankfurtpass-bot/
+│
+├── 📄 docker-compose.yml          # Главная конфигурация Docker Compose
+├── 📄 .env.example                # Пример переменных окружения
+├── 📄 .gitignore                  # Игнорируемые файлы для Git
+├── 📄 install.sh                  # Скрипт автоматической установки
+│
+├── 📊 Копия_FrankfurtPassBot.xlsx # Данные для импорта
+│
+├── 📖 Документация:
+│   ├── README.md                  # Полная документация
+│   ├── QUICKSTART.md              # Быстрый старт за 5 минут
+│   ├── ARCHITECTURE.md            # Архитектура и диаграммы
+│   └── COMMANDS.md                # Шпаргалка по командам
+│
+├── 🤖 bot/                        # Telegram Bot
+│   ├── Dockerfile                 # Docker образ для бота
+│   ├── requirements.txt           # Python зависимости
+│   └── main.py                    # Основной код бота
+│       ├── Команды: /start, /help, /search, /favorites
+│       ├── Inline-кнопки для навигации
+│       ├── Поиск и избранное
+│       └── Логирование действий
+│
+├── 🌐 admin/                      # Админ-панель (FastAPI)
+│   ├── Dockerfile                 # Docker образ для админки
+│   ├── requirements.txt           # Python зависимости
+│   ├── main.py                    # API и роуты
+│   └── templates/                 # HTML шаблоны
+│       ├── base.html              # Базовый шаблон
+│       ├── login.html             # Страница входа
+│       ├── dashboard.html         # Главная страница
+│       ├── places.html            # Список мест
+│       ├── place_detail.html      # Редактирование места
+│       ├── users.html             # Список пользователей
+│       └── stats.html             # Статистика
+│
+└── 💾 database/                   # База данных
+    ├── init.sql                   # SQL схема (таблицы, индексы)
+    ├── import_data.py             # Скрипт импорта из Excel
+    └── Dockerfile.importer        # Docker образ для импортера
+
+==========================================
+
+🗄️  Таблицы PostgreSQL:
+- categories         → Основные категории
+- subcategories      → Подкатегории
+- places             → Места с подробной информацией
+- users              → Пользователи бота
+- user_interactions  → История действий
+- favorites          → Избранные места
+- bot_logs           → Логи
+
+==========================================
+
+🔧 Основные команды:
+
+Установка:
+  sudo bash install.sh
+
+Управление:
+  docker-compose up -d              # Запуск
+  docker-compose down               # Остановка
+  docker-compose logs -f bot        # Логи бота
+  docker-compose restart            # Перезапуск
+
+Данные:
+  docker-compose run --rm data_importer  # Импорт Excel
+  docker-compose exec db pg_dump ...     # Бэкап БД
+
+==========================================
+
+🌐 Доступ:
+- Telegram Bot: @your_bot_name
+- Админ-панель: http://your-server:8080
+
+🔐 Безопасность:
+- Смените пароли в .env
+- Закройте порт 5432 (PostgreSQL)
+- Настройте HTTPS для админки
+
+==========================================

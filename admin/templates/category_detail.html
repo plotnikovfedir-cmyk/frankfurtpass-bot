@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category.name }} - FrankfurtPass Bot Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #333;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 16px;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+        border-color: #667eea;
+        outline: none;
+    }
+    .form-group input[type="checkbox"] {
+        width: auto;
+    }
+    .form-group input[type="number"] {
+        width: 100px;
+    }
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>📁 Редактирование категории</h2>
+<p style="margin-bottom: 20px;">ID: <code>{{ category.id }}</code></p>
+
+<form action="/categories/{{ category.id }}/update" method="POST">
+    <div class="form-group">
+        <label>Название (для базы):</label>
+        <input type="text" name="name" value="{{ category.name }}" required>
+    </div>
+
+    <div class="form-group">
+        <label>Отображаемое имя (в боте):</label>
+        <input type="text" name="display_name" value="{{ category.display_name or '' }}" required>
+    </div>
+
+    <div class="form-group">
+        <label>Callback Data (только для чтения):</label>
+        <input type="text" value="{{ category.callback_data }}" disabled>
+    </div>
+
+    <div class="form-group">
+        <label>Описание категории (отображается в боте):</label>
+        <textarea name="description" rows="5" placeholder="🎭 *Искусство ближе, чем кажется*&#10;&#10;🎟 6 театров · 🎶 концерты · 💸 льготные билеты&#10;&#10;👇 Выберите место:">{{ category.description or '' }}</textarea>
+        <small style="color: #666;">Поддерживается Markdown: *жирный*, _курсив_</small>
+    </div>
+
+    <div class="form-group">
+        <label>Порядок сортировки:</label>
+        <input type="number" name="order" value="{{ category.order or 0 }}">
+    </div>
+
+    <div class="form-group">
+        <label class="checkbox-label">
+            <input type="checkbox" name="active" {% if category.active %}checked{% endif %}>
+            Активна (отображается в боте)
+        </label>
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+        <button type="submit" class="btn">Сохранить</button>
+        <a href="/categories" class="btn" style="background: #6c757d;">Назад к списку</a>
+    </div>
+</form>
+{% endblock %}

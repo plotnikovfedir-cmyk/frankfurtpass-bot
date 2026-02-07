@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Заявки партнёров - FrankfurtPass Bot Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    .tab {
+        padding: 10px 20px;
+        background: #e0e0e0;
+        border-radius: 5px;
+        text-decoration: none;
+        color: #333;
+    }
+    .tab.active {
+        background: #667eea;
+        color: white;
+    }
+    .tab .badge {
+        background: #ff6b6b;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 12px;
+        margin-left: 5px;
+    }
+    .app-card {
+        background: #f9f9f9;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-left: 4px solid #667eea;
+    }
+    .app-card.approved {
+        border-left-color: #28a745;
+    }
+    .app-card.rejected {
+        border-left-color: #dc3545;
+    }
+    .app-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 10px;
+    }
+    .app-meta {
+        color: #666;
+        font-size: 14px;
+    }
+    .app-text {
+        background: white;
+        padding: 15px;
+        border-radius: 5px;
+        margin: 10px 0;
+        white-space: pre-wrap;
+    }
+    .app-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+    .btn-approve {
+        background: #28a745;
+    }
+    .btn-reject {
+        background: #dc3545;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>📩 Заявки на партнёрство</h2>
+
+<div class="tabs">
+    <a href="/applications?status=pending" class="tab {% if current_status == 'pending' %}active{% endif %}">
+        Ожидают
+        {% if stats.pending > 0 %}<span class="badge">{{ stats.pending }}</span>{% endif %}
+    </a>
+    <a href="/applications?status=approved" class="tab {% if current_status == 'approved' %}active{% endif %}">
+        Одобренные ({{ stats.approved }})
+    </a>
+    <a href="/applications?status=rejected" class="tab {% if current_status == 'rejected' %}active{% endif %}">
+        Отклонённые ({{ stats.rejected }})
+    </a>
+</div>
+
+{% if applications %}
+    {% for app in applications %}
+    <div class="app-card {{ app.status }}">
+        <div class="app-header">
+            <div>
+                <strong>{{ app.first_name or app.username or 'User #' ~ app.user_id }}</strong>
+                {% if app.username %}
+                <a href="https://t.me/{{ app.username }}" target="_blank" style="color: #667eea;">@{{ app.username }}</a>
+                {% endif %}
+            </div>
+            <div class="app-meta">
+                {{ app.created_at.strftime('%d.%m.%Y %H:%M') }}
+            </div>
+        </div>
+
+        {% if app.business_name %}
+        <div class="app-meta">
+            <strong>Название бизнеса:</strong> {{ app.business_name }}
+        </div>
+        {% endif %}
+
+        {% if app.category %}
+        <div class="app-meta">
+            <strong>Категория:</strong> {{ app.category }}
+        </div>
+        {% endif %}
+
+        <div class="app-text">{{ app.offer_description }}</div>
+
+        {% if app.contact_info %}
+        <div class="app-meta">
+            <strong>Контакт:</strong> {{ app.contact_info }}
+        </div>
+        {% endif %}
+
+        {% if current_status == 'pending' %}
+        <div class="app-actions">
+            <form action="/applications/{{ app.id }}/approve" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn-approve">✓ Одобрить</button>
+            </form>
+            <form action="/applications/{{ app.id }}/reject" method="POST" style="display: inline;">
+                <input type="hidden" name="admin_comment" value="">
+                <button type="submit" class="btn btn-reject">✗ Отклонить</button>
+            </form>
+        </div>
+        {% endif %}
+
+        {% if app.status == 'rejected' and app.admin_comment %}
+        <div class="app-meta" style="margin-top: 10px;">
+            <strong>Причина отклонения:</strong> {{ app.admin_comment }}
+        </div>
+        {% endif %}
+
+        {% if app.processed_at %}
+        <div class="app-meta" style="margin-top: 10px;">
+            Обработано: {{ app.processed_at.strftime('%d.%m.%Y %H:%M') }}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+    <p style="color: #666;">Нет заявок для отображения</p>
+{% endif %}
+{% endblock %}

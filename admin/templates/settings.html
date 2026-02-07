@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Настройки бота - FrankfurtPass Bot Admin{% endblock %}
+
+{% block content %}
+<h2>⚙️ Настройки бота</h2>
+<p style="color: #666; margin-bottom: 20px;">Редактирование текстов и изображений бота</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Ключ</th>
+            <th>Описание</th>
+            <th>Значение</th>
+            <th>Обновлено</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for setting in settings %}
+        <tr>
+            <td><code>{{ setting.key }}</code></td>
+            <td>{{ setting.description or '-' }}</td>
+            <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                {% if setting.value and setting.value.startswith('http') %}
+                    <a href="{{ setting.value }}" target="_blank">🔗 Ссылка</a>
+                {% else %}
+                    {{ (setting.value[:50] + '...') if setting.value and setting.value|length > 50 else setting.value }}
+                {% endif %}
+            </td>
+            <td>{{ setting.updated_at.strftime('%d.%m.%Y %H:%M') if setting.updated_at else '-' }}</td>
+            <td>
+                <a href="/settings/{{ setting.key }}" class="btn" style="padding: 5px 10px; font-size: 14px;">✏️ Редактировать</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div style="margin-top: 30px; padding: 20px; background: #f0f8ff; border-radius: 10px; border: 1px solid #d0e8ff;">
+    <h3 style="margin-bottom: 10px;">💡 Подсказка</h3>
+    <p style="margin: 0; color: #555;">
+        <strong>main_menu_text</strong> — текст главного меню бота<br>
+        <strong>main_menu_photo</strong> — URL картинки главного меню<br><br>
+        Для форматирования текста используйте Markdown: <code>*жирный*</code>, <code>_курсив_</code>
+    </p>
+</div>
+{% endblock %}

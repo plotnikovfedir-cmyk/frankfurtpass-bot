@@ -1,0 +1,71 @@
+services:
+  # PostgreSQL база данных
+  db:
+    image: postgres:15-alpine
+    container_name: frankfurtpass_db
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-frankfurtpass}
+      POSTGRES_USER: ${POSTGRES_USER:-botuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme123}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-botuser}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Telegram Bot
+  bot:
+    build:
+      context: ./bot
+      dockerfile: Dockerfile
+    container_name: frankfurtpass_bot
+    restart: always
+    depends_on:
+      - db
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-frankfurtpass}
+      DB_USER: ${POSTGRES_USER:-botuser}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-changeme123}
+      ADMIN_USER_IDS: ${ADMIN_USER_IDS}
+      ADMIN_URL: http://admin:8000
+    volumes:
+      - ./bot:/app
+      - uploads_data:/app/uploads
+    command: python main.py
+
+  # Админ-панель (FastAPI)
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+    container_name: frankfurtpass_admin
+    restart: always
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-frankfurtpass}
+      DB_USER: ${POSTGRES_USER:-botuser}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-changeme123}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-changeme123}
+    ports:
+      - "8081:8000"
+    volumes:
+      - ./admin:/app
+      - uploads_data:/app/uploads
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  postgres_data:
+  uploads_data:

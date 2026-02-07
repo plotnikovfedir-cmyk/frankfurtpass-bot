@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Места - FrankfurtPass Bot Admin{% endblock %}
+
+{% block content %}
+<h2>📍 Управление местами</h2>
+<p style="margin-bottom: 20px;">Всего мест: {{ places|length }}</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Название</th>
+            <th>Сайт</th>
+            <th>Карта</th>
+            <th>Статус</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for place in places %}
+        <tr>
+            <td><code>{{ place.id }}</code></td>
+            <td>{{ place.emoji or '' }} {{ place.name }}</td>
+            <td>
+                {% if place.website %}
+                    <a href="{{ place.website }}" target="_blank">🔗</a>
+                {% else %}
+                    <span style="color: #999;">—</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if place.maps_link %}
+                    <a href="{{ place.maps_link }}" target="_blank">📍</a>
+                {% else %}
+                    <span style="color: #999;">—</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if place.active %}
+                    <span style="color: green;">✓</span>
+                {% else %}
+                    <span style="color: red;">✗</span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="/places/{{ place.id }}" class="btn" style="padding: 5px 15px; font-size: 14px;">Редактировать</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
